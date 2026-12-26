@@ -1,5 +1,9 @@
 # ترمه (Termeh) — فروشگاه اینترنتی پوشاک زنانه، مردانه و بچگانه
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-termehclothing.dequa.ir-e4022d?style=for-the-badge)](https://termehclothing.dequa.ir/)
+
+**پیش‌نمایش زنده (Live Demo):** [https://termehclothing.dequa.ir/](https://termehclothing.dequa.ir/)
+
 یک فروشگاه اینترنتی کامل و داینامیک (راست‌به‌چپ فارسی) برای پوشاک **ترمه**، پیاده‌سازی‌شده با **Laravel 13** و **SQLite** همراه با سبد خرید، ثبت سفارش، پیگیری سفارش و پنل مدیریت.
 
 ## امکانات
@@ -73,7 +77,7 @@ php artisan test
 - `APP_ENV`: `production`
 - `APP_DEBUG`: `false`
 - `APP_LOCALE`: `fa`
-- `APP_URL`: `https://your-project.vercel.app`
+- `APP_URL`: `https://termehclothing.dequa.ir`
 - `APP_KEY`: خروجی `php artisan key:generate --show`
 - `ADMIN_EMAIL`: `admin@termeh.shop`
 - `ADMIN_PASSWORD`: یک رمز عبور قوی حداقل ۱۲ کاراکتری
