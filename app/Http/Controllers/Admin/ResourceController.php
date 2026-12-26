@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\VercelRuntime;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ResourceController extends Controller
 {
@@ -84,8 +84,19 @@ class ResourceController extends Controller
             if ($type === 'image') {
                 if ($request->hasFile($key)) {
                     $file = $request->file($key);
-                    $name = $key.'-'.uniqid().'.'.$file->getClientOriginalExtension();
-                    $file->move(public_path('images'), $name);
+                    $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+                    $name = $key.'-'.uniqid().'.'.$ext;
+
+                    if (VercelRuntime::isVercel() || ! is_writable(public_path('images'))) {
+                        $uploadDir = VercelRuntime::tmpRoot().'/uploads';
+                        if (! is_dir($uploadDir)) {
+                            @mkdir($uploadDir, 0777, true);
+                        }
+                        $file->move($uploadDir, $name);
+                    } else {
+                        $file->move(public_path('images'), $name);
+                    }
+
                     $data[$key] = $name;
                 }
                 continue;
@@ -93,6 +104,14 @@ class ResourceController extends Controller
 
             if ($type === 'relation') {
                 $data[$key] = $request->filled($key) ? (int) $request->input($key) : null;
+                continue;
+            }
+
+            if ($type === 'select' && trim((string) $request->input($key)) === '') {
+                continue;
+            }
+
+            if ($key === 'rating' && trim((string) $request->input($key)) === '') {
                 continue;
             }
 

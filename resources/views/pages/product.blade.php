@@ -16,7 +16,7 @@
 
   <div class="pd">
     <div class="pd-img">
-      <img src="{{ asset('images/'.$product->image) }}" alt="{{ $product->name }}">
+      <img src="{{ asset('images/'.($product->image ?: 'p-trench.jpg')) }}" alt="{{ $product->name }}">
     </div>
     <div class="pd-info">
       <span class="cat">{{ $product->group_label }}</span>

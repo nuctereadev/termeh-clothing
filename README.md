@@ -42,10 +42,41 @@ php artisan serve
 php artisan test
 ```
 
-### حساب ادمین پیش‌فرض (پس از اجرای Seed)
+### حساب ادمین (پس از تنظیم محیط)
+برای ایجاد حساب مدیریت هنگام Seed، حتماً در فایل `.env` (یا در Environment Variables روی Vercel) متغیرهای `ADMIN_EMAIL` و یک رمز عبور قوی حداقل ۱۲ کاراکتری در `ADMIN_PASSWORD` تنظیم کنید؛ سیدر به‌صورت عمدی هیچ رمز پیش‌فرض ناامنی نمی‌سازد.
+
 - **آدرس ورود:** `/admin/login`
-- **ایمیل:** `admin@termeh.shop`
-- **رمز عبور:** `termeh1405`
+- **ایمیل نمونه:** `admin@termeh.shop` (`ADMIN_EMAIL`)
+- **رمز عبور:** مقدار `ADMIN_PASSWORD` (حداقل ۱۲ کاراکتر)
+
+---
+
+## دیپلوی نسخه دمو روی Vercel
+
+این پروژه برای اجرای Serverless روی Vercel با ران تایم `vercel-php@0.9.0` و دیتابیس SQLite موقت در `/tmp` آماده شده است:
+
+- فایل‌های [vercel.json](vercel.json)، [api/index.php](api/index.php) و [.vercelignore](.vercelignore) درخواست‌ها را به جای Vite Static Build به PHP Serverless هدایت می‌کنند و فایل‌های `public/` را مستقیماً سرو می‌کنند.
+- در اجرای اولیه روی Vercel، دیتابیس SQLite به‌صورت خودکار با قفل فایل (`flock`) و فایل نشانگر `.ready` در `/tmp/database.sqlite` ایجاد، Migrate و Seed می‌شود (بدون اجرای تکراری در درخواست‌های بعدی).
+- نشست‌ها (از جمله سبد خرید و لاگین ادمین) روی `cookie`، کش روی `file` (در `/tmp/storage`)، لاگ‌ها روی `stderr` و آپلود تصویر دمو فقط به‌صورت موقت در `/tmp/uploads` انجام می‌شوند تا نیازی به ذخیره‌سازی دائمی روی فایل‌سیستم محلی نباشد.
+
+> **توجه:** در حالت دمو روی Vercel، دیتابیس و آپلودهای موقت در `/tmp` نگهداری می‌شوند و با ری‌دیپلوی یا خاموش شدن کانتینر Serverless به حالت اولیه برمی‌گردند.
+
+### تنظیمات Vercel Dashboard
+- **Framework Preset:** `Other`
+- **Build Command:** Override روشن و خالی بماند
+- **Install Command:** Override روشن و خالی بماند
+- **Output Directory:** Override روشن و خالی بماند
+- **Node.js Version:** `22.x`
+
+### Environment Variables موردنیاز در Vercel
+- `APP_NAME`: `ترمه`
+- `APP_ENV`: `production`
+- `APP_DEBUG`: `false`
+- `APP_LOCALE`: `fa`
+- `APP_URL`: `https://your-project.vercel.app`
+- `APP_KEY`: خروجی `php artisan key:generate --show`
+- `ADMIN_EMAIL`: `admin@termeh.shop`
+- `ADMIN_PASSWORD`: یک رمز عبور قوی حداقل ۱۲ کاراکتری
 
 ---
 

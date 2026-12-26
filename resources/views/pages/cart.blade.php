@@ -23,7 +23,7 @@
       <div class="cart-list">
         @foreach ($lines as $line)
           <div class="cart-row">
-            <a href="{{ route('product', $line['product']) }}"><img src="{{ asset('images/'.$line['product']->image) }}" alt="{{ $line['product']->name }}"></a>
+            <a href="{{ route('product', $line['product']) }}"><img src="{{ asset('images/'.($line['product']->image ?: 'p-trench.jpg')) }}" alt="{{ $line['product']->name }}"></a>
             <div>
               <h3><a href="{{ route('product', $line['product']) }}">{{ $line['product']->name }}</a></h3>
               <div class="muted">{{ $line['product']->group_label }}</div>

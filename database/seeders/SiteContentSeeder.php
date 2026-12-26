@@ -15,6 +15,10 @@ class SiteContentSeeder extends Seeder
     {
         $this->settings();
 
+        if (Category::query()->exists() || Product::query()->exists()) {
+            return;
+        }
+
         $categories = [];
         $cats = [
             ['کت و کاپشن', 'p-olive.jpg', 210],
@@ -145,7 +149,7 @@ class SiteContentSeeder extends Seeder
         ];
 
         foreach ($settings as $key => $value) {
-            Setting::create(['key' => $key, 'value' => $value]);
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
     }
 }

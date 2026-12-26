@@ -2,7 +2,7 @@
 
 <article class="pcard" data-cat="{{ $filter ?? $product->tab }}" data-name="{{ $product->name }}">
   <div class="ph">
-    <a href="{{ route('product', $product) }}"><img src="{{ asset('images/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy"></a>
+    <a href="{{ route('product', $product) }}"><img src="{{ asset('images/'.($product->image ?: 'p-trench.jpg')) }}" alt="{{ $product->name }}" loading="lazy"></a>
     @if ($product->discount)
       <span class="flag off">{{ fa_num($product->discount) }}٪ تخفیف</span>
     @elseif ($product->is_new)
