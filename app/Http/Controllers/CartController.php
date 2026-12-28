@@ -17,6 +17,8 @@ class CartController extends Controller
             'subtotal' => $summary['subtotal'],
             'shipping' => $summary['shipping'],
             'total' => $summary['total'],
+            'freeFrom' => Cart::FREE_SHIPPING_FROM,
+            'remaining' => max(0, Cart::FREE_SHIPPING_FROM - $summary['subtotal']),
         ]);
     }
 

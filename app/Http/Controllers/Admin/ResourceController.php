@@ -8,13 +8,19 @@ use Illuminate\Http\Request;
 
 class ResourceController extends Controller
 {
-    public function index(string $resource)
+    public function index(Request $request, string $resource)
     {
         $config = $this->config($resource);
         $model = $config['model'];
-        $items = $model::orderBy($config['order'] ?? 'id')->paginate(20);
+        $search = trim((string) $request->query('q'));
 
-        return view('admin.resources.index', compact('config', 'resource', 'items'));
+        $items = $model::query()
+            ->when($search !== '', fn ($query) => $query->where($config['title_field'], 'like', '%'.$search.'%'))
+            ->orderBy($config['order'] ?? 'id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.resources.index', compact('config', 'resource', 'items', 'search'));
     }
 
     public function create(string $resource)
@@ -23,6 +29,7 @@ class ResourceController extends Controller
             'config' => $this->config($resource),
             'resource' => $resource,
             'item' => null,
+            'images' => $this->images(),
         ]);
     }
 
@@ -44,6 +51,7 @@ class ResourceController extends Controller
             'config' => $config,
             'resource' => $resource,
             'item' => $config['model']::findOrFail($id),
+            'images' => $this->images(),
         ]);
     }
 
@@ -77,6 +85,7 @@ class ResourceController extends Controller
     {
         $request->validate($this->rules($config));
         $data = [];
+        $images = $this->images();
 
         foreach ($config['fields'] as $key => $field) {
             $type = $field['type'];
@@ -98,6 +107,8 @@ class ResourceController extends Controller
                     }
 
                     $data[$key] = $name;
+                } elseif (in_array($request->input($key.'_pick'), $images, true)) {
+                    $data[$key] = $request->input($key.'_pick');
                 }
                 continue;
             }
@@ -143,8 +154,37 @@ class ResourceController extends Controller
                     'max:5000',
                 ]),
             };
+
+            if ($field['type'] === 'image') {
+                $rules[$key.'_pick'] = ['nullable', 'string', 'max:160'];
+            }
         }
 
         return $rules;
+    }
+
+    /**
+     * Image files available for the picker: bundled images plus temporary uploads.
+     */
+    private function images(): array
+    {
+        $dirs = [public_path('images'), VercelRuntime::tmpRoot().'/uploads'];
+        $names = [];
+
+        foreach ($dirs as $dir) {
+            if (! is_dir($dir)) {
+                continue;
+            }
+            foreach (scandir($dir) ?: [] as $file) {
+                if (in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $names[] = $file;
+                }
+            }
+        }
+
+        $names = array_values(array_unique($names));
+        sort($names);
+
+        return $names;
     }
 }

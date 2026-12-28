@@ -15,9 +15,12 @@ class DashboardController extends Controller
             'orders' => Order::latest()->take(8)->get(),
             'ordersCount' => Order::count(),
             'pendingCount' => Order::where('status', 'pending')->count(),
-            'productsCount' => Product::count(),
+            'productsCount' => Product::where('is_active', true)->count(),
+            'productsAll' => Product::count(),
             'newsletterCount' => NewsletterSubscriber::count(),
+            'subscribers' => NewsletterSubscriber::latest()->take(5)->get(),
             'sales' => (int) Order::whereNotIn('status', ['canceled'])->sum('total'),
+            'lowStock' => Product::where('is_active', true)->where('stock', '<=', 5)->orderBy('stock')->take(6)->get(),
         ]);
     }
 }

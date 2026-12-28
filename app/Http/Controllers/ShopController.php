@@ -23,12 +23,12 @@ class ShopController extends Controller
         ]);
     }
 
-    public function category(Category $category)
+    public function category(Request $request, Category $category)
     {
         return view('pages.listing', [
             'title' => $category->name,
             'subtitle' => $category->items_count.' مدل',
-            'products' => Product::active()->where('category_id', $category->id)->get(),
+            'products' => $this->sorted(Product::active()->where('category_id', $category->id), $request)->get(),
             'crumbs' => [['label' => 'خانه', 'url' => route('home')], ['label' => 'دسته‌بندی‌ها', 'url' => route('home').'#categories'], ['label' => $category->name]],
         ]);
     }
@@ -44,8 +44,9 @@ class ShopController extends Controller
                         ->orWhere('group_label', 'like', '%'.$query.'%')
                         ->orWhereHas('category', fn ($c) => $c->where('name', 'like', '%'.$query.'%'));
                 });
-            })
-            ->get();
+            });
+
+        $products = $this->sorted($products, $request)->get();
 
         return view('pages.listing', [
             'title' => $query === '' ? 'همه‌ی محصولات' : 'جست‌وجو برای «'.$query.'»',
@@ -53,6 +54,17 @@ class ShopController extends Controller
             'products' => $products,
             'crumbs' => [['label' => 'خانه', 'url' => route('home')], ['label' => 'جست‌وجو']],
         ]);
+    }
+
+    private function sorted($query, Request $request)
+    {
+        return match ((string) $request->query('sort')) {
+            'cheap' => $query->orderBy('price'),
+            'expensive' => $query->orderByDesc('price'),
+            'new' => $query->orderByDesc('id'),
+            'popular' => $query->orderByDesc('votes'),
+            default => $query,
+        };
     }
 
     public function product(Product $product)

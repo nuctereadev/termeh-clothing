@@ -9,7 +9,7 @@
       <span class="flag new">جدید</span>
     @endif
     <span class="rate"><svg class="ic" style="width:14px;height:14px;fill:currentColor"><use href="#i-star"/></svg>{{ $product->rating }} <small>({{ fa_num($product->votes) }})</small></span>
-    <button class="fav" aria-label="افزودن {{ $product->name }} به علاقه‌مندی‌ها"><svg class="ic"><use href="#i-heart"/></svg></button>
+    <button class="fav" data-id="{{ $product->id }}" aria-label="افزودن {{ $product->name }} به علاقه‌مندی‌ها"><svg class="ic"><use href="#i-heart"/></svg></button>
     <span class="colors">
       @foreach (array_slice($product->colors ?? [], 0, 3) as $color)
         <i style="background:{{ $color }}"></i>

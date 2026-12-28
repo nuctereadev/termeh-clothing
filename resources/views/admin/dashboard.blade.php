@@ -1,54 +1,89 @@
 @extends('layouts.admin')
 
-@section('title', 'داشبورد')
+@section('title', 'داشبورد ترمه')
 
 @section('content')
-  <h1>داشبورد ترمه</h1>
-
-  <div class="grid cols-4">
-    <div class="card stat"><span class="muted">سفارش‌ها</span><b>{{ fa_num($ordersCount) }}</b></div>
-    <div class="card stat"><span class="muted">در انتظار بررسی</span><b>{{ fa_num($pendingCount) }}</b></div>
-    <div class="card stat"><span class="muted">محصولات</span><b>{{ fa_num($productsCount) }}</b></div>
-    <div class="card stat"><span class="muted">مبلغ فروش (تومان)</span><b>{{ toman($sales) }}</b></div>
+  <div class="grid cols-4" style="margin-bottom:18px">
+    <div class="card stat"><span class="ic">🛒</span><div><b>{{ fa_num($ordersCount) }}</b><span>کل سفارش‌ها</span></div></div>
+    <div class="card stat orange"><span class="ic">⏳</span><div><b>{{ fa_num($pendingCount) }}</b><span>در انتظار تأیید</span></div></div>
+    <div class="card stat green"><span class="ic">﷼</span><div><b>{{ toman($sales) }}</b><span>فروش (تومان)</span></div></div>
+    <div class="card stat purple"><span class="ic">📦</span><div><b>{{ fa_num($productsCount) }}</b><span>محصول فعال از {{ fa_num($productsAll) }}</span></div></div>
   </div>
 
-  <div class="grid cols-2" style="margin-top:16px">
-    <div class="card">
-      <h2>آخرین سفارش‌ها</h2>
+  <div class="grid cols-4" style="margin-bottom:18px">
+    <a class="jump" href="{{ route('admin.orders.index', ['status' => 'pending']) }}"><span class="ic">⏳</span><span>سفارش‌های در انتظار<small>{{ fa_num($pendingCount) }} سفارش نیاز به بررسی دارد</small></span></a>
+    <a class="jump" href="{{ route('admin.resources.create', 'products') }}"><span class="ic">＋</span><span>افزودن محصول جدید<small>ثبت کالا با قیمت، عکس و دسته‌بندی</small></span></a>
+    <a class="jump" href="{{ route('admin.subscribers.index') }}"><span class="ic">✉</span><span>اعضای خبرنامه<small>{{ fa_num($newsletterCount) }} ایمیل ثبت‌شده</small></span></a>
+    <a class="jump" href="{{ route('admin.settings.edit') }}"><span class="ic">⚙</span><span>تنظیمات فروشگاه<small>نام، تماس، هیرو و ست خانوادگی</small></span></a>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="head" style="margin-bottom:10px">
+      <h2 style="margin:0">آخرین سفارش‌ها</h2>
+      <a class="btn btn-sm" href="{{ route('admin.orders.index') }}">همه‌ی سفارش‌ها</a>
+    </div>
+    <div class="tbl-wrap">
       <table>
-        <thead><tr><th>شماره</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th></tr></thead>
+        <thead><tr><th>شماره</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th></th></tr></thead>
         <tbody>
           @forelse ($orders as $order)
             <tr>
-              <td dir="ltr"><a href="{{ route('admin.orders.show', $order) }}">{{ $order->number }}</a></td>
+              <td dir="ltr">{{ $order->number }}</td>
               <td>{{ $order->customer_name }}</td>
               <td>{{ toman($order->total) }}</td>
               <td><span class="pill {{ $order->status }}">{{ $order->status_label }}</span></td>
+              <td class="muted">{{ fa_num($order->created_at->format('Y-m-d H:i')) }}</td>
+              <td><a class="btn btn-sm" href="{{ route('admin.orders.show', $order) }}">دیدن</a></td>
             </tr>
           @empty
-            <tr><td colspan="4" class="muted">سفارشی ثبت نشده است.</td></tr>
+            <tr><td colspan="6" class="muted">هنوز سفارشی ثبت نشده است.</td></tr>
           @endforelse
         </tbody>
       </table>
-      <div class="actions">
-        <a class="btn btn-primary" href="{{ route('admin.orders.index') }}">همه سفارش‌ها</a>
+    </div>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <h2>مدیریت محتوا</h2>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        @foreach (config('admin.resources') as $key => $res)
+          <a class="jump" href="{{ route('admin.resources.index', $key) }}">
+            <span class="ic">▦</span>
+            <span>{{ $res['label'] }}<small>{{ fa_num($res['model']::count()) }} مورد</small></span>
+          </a>
+        @endforeach
       </div>
     </div>
 
     <div class="card">
-      <h2>محتوای فروشگاه</h2>
-      <p class="muted">محصول، دسته‌بندی، استوری و بنرها را از این‌جا مدیریت کن؛ تغییرها فوراً در سایت دیده می‌شوند.</p>
-      <div class="actions">
-        @foreach (config('admin.resources') as $key => $res)
-          <a class="btn btn-sm" href="{{ route('admin.resources.index', $key) }}">{{ $res['label'] }}</a>
-        @endforeach
+      <h2>موجودی کم</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>محصول</th><th>موجودی</th><th></th></tr></thead>
+          <tbody>
+            @forelse ($lowStock as $product)
+              <tr>
+                <td>{{ $product->name }}</td>
+                <td><span class="pill {{ $product->stock < 2 ? 'canceled' : 'pending' }}">{{ fa_num($product->stock) }} عدد</span></td>
+                <td><a class="btn btn-sm" href="{{ route('admin.resources.edit', ['products', $product->id]) }}">ویرایش</a></td>
+              </tr>
+            @empty
+              <tr><td colspan="3" class="muted">موجودی همه‌ی محصولات کافی است.</td></tr>
+            @endforelse
+          </tbody>
+        </table>
       </div>
-      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-      <div class="muted">اعضای خبرنامه: <b>{{ fa_num($newsletterCount) }}</b></div>
-      <div class="actions">
-        <a class="btn btn-sm" href="{{ route('admin.settings.edit') }}">تنظیمات سایت</a>
-        <a class="btn btn-sm" href="{{ route('home') }}" target="_blank">دیدن فروشگاه</a>
-      </div>
+
+      <h2 style="margin-top:18px">آخرین اعضای خبرنامه</h2>
+      @forelse ($subscribers as $subscriber)
+        <div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:7px 0;font-size:12.5px">
+          <span dir="ltr" style="overflow:hidden;text-overflow:ellipsis">{{ $subscriber->email }}</span>
+          <span class="muted">{{ fa_num($subscriber->created_at->format('Y/m/d')) }}</span>
+        </div>
+      @empty
+        <div class="muted">هنوز کسی عضو خبرنامه نشده است.</div>
+      @endforelse
     </div>
   </div>
 @endsection

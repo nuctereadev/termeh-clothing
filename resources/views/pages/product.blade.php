@@ -52,9 +52,20 @@
       </div>
 
       <div class="pd-actions">
-        <button class="btn-solid add" data-url="{{ route('cart.add', $product) }}" data-name="{{ $product->name }}" @disabled($product->stock < 1)>افزودن به سبد خرید</button>
+        <div class="qty-pick">
+          <button type="button" class="qstep" data-step="-1" aria-label="کاهش تعداد">−</button>
+          <input id="pdQty" type="number" name="qty" value="1" min="1" max="{{ max(1, min(20, $product->stock)) }}" aria-label="تعداد">
+          <button type="button" class="qstep" data-step="1" aria-label="افزایش تعداد">+</button>
+        </div>
+        <button class="btn-solid add" data-url="{{ route('cart.add', $product) }}" data-name="{{ $product->name }}" data-qty="pdQty" @disabled($product->stock < 1)>افزودن به سبد خرید</button>
+        <button type="button" class="pd-fav fav" data-id="{{ $product->id }}" aria-label="افزودن به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
         <a class="btn-line" href="{{ $product->category ? route('category', $product->category) : route('home') }}">محصولات مشابه</a>
       </div>
+      <ul class="trust-row">
+        <li><b>✓</b><span>ضمانت اصالت و کیفیت پارچه</span></li>
+        <li><b>▶</b><span>ارسال سریع به سراسر کشور</span></li>
+        <li><b>↺</b><span>تعویض سایز تا ۷ روز</span></li>
+      </ul>
       <div class="pd-note">ارسال رایگان برای خرید بالای {{ toman(\App\Support\Cart::FREE_SHIPPING_FROM) }} تومان · پرداخت در محل</div>
     </div>
   </div>

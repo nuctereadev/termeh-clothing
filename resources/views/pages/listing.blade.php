@@ -18,6 +18,13 @@
   </div>
 
   @if ($products->count())
+    @php($sort = request('sort', 'default'))
+    <div class="sort-bar">
+      <span>مرتب‌سازی:</span>
+      @foreach (['default' => 'پیشنهاد ترمه', 'new' => 'جدیدترین', 'cheap' => 'ارزان‌ترین', 'expensive' => 'گران‌ترین', 'popular' => 'محبوب‌ترین'] as $key => $label)
+        <a class="sort-chip {{ $sort === $key ? 'on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => $key === 'default' ? null : $key]) }}">{{ $label }}</a>
+      @endforeach
+    </div>
     <div class="listing">
       @foreach ($products as $product)
         <x-product-card :product="$product" />

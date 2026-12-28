@@ -101,3 +101,27 @@ a.pcard h3 a{display:block}
   .cart-row img{width:78px;height:92px}
   .pd-img{aspect-ratio:1}
 }
+
+/* بهبودهای فروشگاه */
+.qty-pick{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;min-height:48px}
+.qty-pick .qstep{width:42px;height:100%;border:0;background:transparent;font-size:18px;font-weight:800;color:var(--red);cursor:pointer;font-family:inherit;align-self:stretch}
+.qty-pick .qstep:hover{background:#fff1f2}
+.qty-pick input{width:46px;border:0;text-align:center;font-family:inherit;font-weight:800;font-size:15px;background:transparent;padding:0;min-height:44px;-moz-appearance:textfield;box-shadow:none}
+.qty-pick input::-webkit-outer-spin-button,.qty-pick input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pd-fav{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:#c9a3b4;font-size:20px;display:grid;place-items:center;cursor:pointer;transition:.2s;font-family:inherit}
+.pd-fav:hover{border-color:var(--red)}
+.pd-fav.on{color:var(--red);background:#fff1f2;border-color:var(--red)}
+.trust-row{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;font-size:12.5px;color:var(--muted)}
+.trust-row li{display:flex;align-items:center;gap:6px}
+.trust-row b{width:26px;height:26px;border-radius:50%;background:#fff1f2;color:var(--red);display:grid;place-items:center;font-size:12px}
+.sort-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--muted)}
+.sort-chip{padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--ink);font-size:12.5px;transition:.15s}
+.sort-chip:hover{border-color:var(--red)}
+.sort-chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.cart-row .qty-val{min-width:34px;text-align:center;font-weight:800;font-size:14px}
+.cart-row .qty button{font-weight:900;font-size:15px;line-height:1;padding:6px 11px;cursor:pointer}
+.free-bar{margin-top:14px;background:#fff1f2;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--red-dark);text-align:center}
+.free-bar p{margin:8px 0 2px;color:var(--ink)}
+.free-bar small{color:var(--muted);font-size:11px}
+.free-bar-track{height:8px;border-radius:99px;background:#fff;overflow:hidden;border:1px solid var(--line)}
+.free-bar-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--red-dark));transition:width .4s}

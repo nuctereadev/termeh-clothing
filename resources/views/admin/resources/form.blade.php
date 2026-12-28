@@ -3,60 +3,81 @@
 @section('title', ($item ? 'ویرایش' : 'افزودن').' '.$config['singular'])
 
 @section('content')
-  <div class="actions" style="justify-content:space-between">
-    <h1 style="margin:0">{{ $item ? 'ویرایش' : 'افزودن' }} {{ $config['singular'] }}</h1>
-    <a class="btn btn-sm" href="{{ route('admin.resources.index', $resource) }}">بازگشت</a>
+  <div class="head">
+    <h2 class="page">{{ $item ? 'ویرایش' : 'افزودن' }} {{ $config['singular'] }}</h2>
+    <a class="btn" href="{{ route('admin.resources.index', $resource) }}">← بازگشت به فهرست</a>
   </div>
 
-  <form class="card" method="POST" enctype="multipart/form-data" style="margin-top:16px;max-width:860px"
+  <form class="card" method="POST" enctype="multipart/form-data" style="max-width:980px"
         action="{{ $item ? route('admin.resources.update', [$resource, $item->id]) : route('admin.resources.store', $resource) }}">
     @csrf
     @if ($item)
       @method('PUT')
     @endif
 
-    @foreach ($config['fields'] as $key => $field)
-      @php($value = old($key, $item?->{$key}))
-      <div class="field">
-        @if ($field['type'] === 'bool')
-          <label class="check">
-            <input type="hidden" name="{{ $key }}" value="0">
-            <input type="checkbox" name="{{ $key }}" value="1" @checked($value)>
-            {{ $field['label'] }}
-          </label>
-        @elseif ($field['type'] === 'image')
-          <label for="f-{{ $key }}">{{ $field['label'] }}</label>
-          @if ($value)
-            <div style="margin-bottom:8px"><img class="thumb" src="{{ asset('images/'.$value) }}" alt=""></div>
-          @endif
-          <input id="f-{{ $key }}" type="file" name="{{ $key }}" accept="image/*">
-        @elseif ($field['type'] === 'relation')
-          <label for="f-{{ $key }}">{{ $field['label'] }}</label>
-          <select id="f-{{ $key }}" name="{{ $key }}">
-            <option value="">—</option>
-            @foreach (($field['model'])::orderBy('name')->get() as $option)
-              <option value="{{ $option->id }}" @selected((int) $value === $option->id)>{{ $option->name }}</option>
-            @endforeach
-          </select>
-        @else
-          <label for="f-{{ $key }}">{{ $field['label'] }}</label>
-          @if ($field['type'] === 'textarea')
-            <textarea id="f-{{ $key }}" name="{{ $key }}" rows="4">{{ $value }}</textarea>
-          @elseif ($field['type'] === 'select')
+    <div class="form-grid">
+      @foreach ($config['fields'] as $key => $field)
+        @php($value = old($key, $item?->{$key}))
+        @php($full = in_array($field['type'], ['textarea', 'image', 'lines'], true))
+        <div class="field {{ $full ? 'full' : '' }}">
+          @if ($field['type'] === 'bool')
+            <label class="check">
+              <input type="hidden" name="{{ $key }}" value="0">
+              <input type="checkbox" name="{{ $key }}" value="1" @checked($value)>
+              {{ $field['label'] }}
+            </label>
+          @elseif ($field['type'] === 'image')
+            <label for="f-{{ $key }}">{{ $field['label'] }}</label>
+            <div class="img-pick">
+              <div class="prev-box">
+                <img id="prev-{{ $key }}" src="{{ $value ? asset('images/'.$value) : '' }}" alt="" style="{{ $value ? '' : 'display:none' }}">
+                @unless ($value)<span class="muted">بدون عکس</span>@endunless
+              </div>
+              <div>
+                <select name="{{ $key }}_pick" id="pick-{{ $key }}" style="margin-bottom:8px" onchange="document.getElementById('prev-{{ $key }}').src='{{ asset('images') }}/'+this.value;document.getElementById('prev-{{ $key }}').style.display=this.value?'':'none'">
+                  <option value="">— انتخاب از عکس‌های موجود —</option>
+                  @foreach ($images as $image)
+                    <option value="{{ $image }}" @selected($value === $image)>{{ $image }}</option>
+                  @endforeach
+                </select>
+                <input id="f-{{ $key }}" type="file" name="{{ $key }}" accept="image/*" onchange="if(this.files[0]){var p=document.getElementById('prev-{{ $key }}');p.src=URL.createObjectURL(this.files[0]);p.style.display=''}">
+                <div class="hint">عکس جدید آپلود کن، یا یکی از عکس‌های آماده را انتخاب کن. اگر چیزی انتخاب نکنی عکس قبلی می‌ماند.</div>
+              </div>
+            </div>
+          @elseif ($field['type'] === 'relation')
+            <label for="f-{{ $key }}">{{ $field['label'] }}</label>
             <select id="f-{{ $key }}" name="{{ $key }}">
-              @foreach ($field['options'] as $optionValue => $optionLabel)
-                <option value="{{ $optionValue }}" @selected($value === $optionValue)>{{ $optionLabel }}</option>
+              <option value="">—</option>
+              @foreach (($field['model'])::orderBy('name')->get() as $option)
+                <option value="{{ $option->id }}" @selected((int) $value === $option->id)>{{ $option->name }}</option>
               @endforeach
             </select>
+          @elseif ($field['type'] === 'select')
+            <label for="f-{{ $key }}">{{ $field['label'] }}</label>
+            <select id="f-{{ $key }}" name="{{ $key }}">
+              <option value="">—</option>
+              @foreach ($field['options'] as $optionValue => $optionLabel)
+                <option value="{{ $optionValue }}" @selected((string) $value === (string) $optionValue)>{{ $optionLabel }}</option>
+              @endforeach
+            </select>
+          @elseif ($field['type'] === 'textarea')
+            <label for="f-{{ $key }}">{{ $field['label'] }}</label>
+            <textarea id="f-{{ $key }}" name="{{ $key }}" rows="5">{{ $value }}</textarea>
+          @elseif ($field['type'] === 'lines')
+            @php($linesValue = old($key, implode("\n", $item?->{$key} ?? [])))
+            <label for="f-{{ $key }}">{{ $field['label'] }}</label>
+            <textarea id="f-{{ $key }}" name="{{ $key }}" rows="6">{{ $linesValue }}</textarea>
           @else
-            <input id="f-{{ $key }}" type="{{ $field['type'] === 'number' ? 'number' : 'text' }}" name="{{ $key }}" value="{{ $value }}">
+            <label for="f-{{ $key }}">{{ $field['label'] }}</label>
+            <input id="f-{{ $key }}" type="{{ $field['type'] === 'number' ? 'number' : 'text' }}" name="{{ $key }}" value="{{ $value }}"
+                   @if (in_array($field['type'], ['money', 'number'], true)) inputmode="numeric" @endif>
           @endif
-        @endif
-      </div>
-    @endforeach
+        </div>
+      @endforeach
+    </div>
 
-    <div class="actions">
-      <button class="btn btn-primary" type="submit">ذخیره</button>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn btn-primary" type="submit">ذخیره‌ی تغییرات</button>
       <a class="btn" href="{{ route('admin.resources.index', $resource) }}">انصراف</a>
     </div>
   </form>

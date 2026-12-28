@@ -29,8 +29,9 @@
               <div class="muted">{{ $line['product']->group_label }}</div>
               <form class="qty" method="POST" action="{{ route('cart.update', $line['product']) }}">
                 @csrf
-                <input type="number" name="qty" value="{{ $line['qty'] }}" min="1" max="20" aria-label="تعداد">
-                <button type="submit">به‌روزرسانی</button>
+                <button type="submit" name="qty" value="{{ max(1, $line['qty'] - 1) }}" aria-label="کاهش تعداد">−</button>
+                <span class="qty-val">{{ fa_num($line['qty']) }}</span>
+                <button type="submit" name="qty" value="{{ min(20, $line['qty'] + 1) }}" aria-label="افزایش تعداد">+</button>
               </form>
               <form method="POST" action="{{ route('cart.remove', $line['product']) }}">
                 @csrf @method('DELETE')
@@ -48,7 +49,16 @@
         <div class="sum-row"><span>هزینه ارسال</span><b>{{ $shipping === 0 ? 'رایگان' : toman($shipping).' تومان' }}</b></div>
         <div class="sum-total"><span>مبلغ قابل پرداخت</span><span>{{ toman($total) }} تومان</span></div>
         <a class="btn-solid full" href="{{ route('checkout') }}">ادامه و ثبت سفارش</a>
-        <div class="free-note">ارسال رایگان برای خرید بالای {{ toman(\App\Support\Cart::FREE_SHIPPING_FROM) }} تومان</div>
+        @php($progress = $freeFrom > 0 ? min(100, (int) round($subtotal / $freeFrom * 100)) : 100)
+        <div class="free-bar">
+          <div class="free-bar-track"><span style="width:{{ $progress }}%"></span></div>
+          @if ($remaining > 0)
+            <p>{{ toman($remaining) }} تومان دیگر تا <b>ارسال رایگان</b></p>
+          @else
+            <p>🎉 ارسال رایگان برای سفارش شما فعال شد</p>
+          @endif
+          <small>ارسال رایگان برای خرید بالای {{ toman($freeFrom) }} تومان</small>
+        </div>
       </aside>
     </div>
   @endif

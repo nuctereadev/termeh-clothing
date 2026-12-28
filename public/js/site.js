@@ -25,27 +25,55 @@
   }
   setCart(cfg.cartCount, cfg.cartTotal);
 
+  /* favorites (saved in the browser) */
+  var FAV_KEY = 'termeh_favs';
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]').map(String); } catch (err) { return []; }
+  }
+  function syncFavs() {
+    var list = getFavs();
+    document.querySelectorAll('.fav[data-id]').forEach(function (f) {
+      var isOn = list.indexOf(String(f.getAttribute('data-id'))) !== -1;
+      f.classList.toggle('on', isOn);
+      if (f.classList.contains('pd-fav')) f.textContent = isOn ? '♥' : '♡';
+    });
+    var badge = document.getElementById('fav-count');
+    if (badge) { badge.textContent = fa(list.length); badge.hidden = list.length === 0; }
+  }
+  function toggleFav(fav) {
+    var id = fav.getAttribute('data-id');
+    if (!id) return;
+    var list = getFavs();
+    var i = list.indexOf(String(id));
+    if (i === -1) { list.push(String(id)); toast('به علاقه‌مندی‌ها اضافه شد'); }
+    else { list.splice(i, 1); toast('از علاقه‌مندی‌ها حذف شد'); }
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (err) {}
+    syncFavs();
+  }
+  syncFavs();
+
   /* toast & favorites */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-toast]');
     if (t) { toast(t.getAttribute('data-toast')); return; }
 
     var fav = e.target.closest('.fav');
-    if (fav) {
-      var on = fav.classList.toggle('on');
-      var badge = document.getElementById('fav-count');
-      var favCount = document.querySelectorAll('.fav.on').length;
-      if (badge) {
-        badge.textContent = fa(favCount);
-        badge.hidden = favCount === 0;
+    if (fav) { toggleFav(fav); return; }
+
+    var step = e.target.closest('.qstep');
+    if (step) {
+      var box = step.closest('.qty-pick');
+      var input = box ? box.querySelector('input') : null;
+      if (input) {
+        var max = parseInt(input.getAttribute('max'), 10) || 99;
+        input.value = Math.min(max, Math.max(1, (parseInt(input.value, 10) || 1) + parseInt(step.getAttribute('data-step'), 10)));
       }
-      toast(on ? 'به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد');
     }
   });
 
   var favBtn = document.getElementById('fav-btn');
   if (favBtn) favBtn.addEventListener('click', function () {
-    var c = document.querySelectorAll('.fav.on').length;
+    var c = getFavs().length;
     toast(c ? fa(c) + ' کالا در علاقه‌مندی‌های شماست' : 'هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید');
   });
 
@@ -56,10 +84,14 @@
     e.preventDefault();
     add.disabled = true;
 
+    var qtySource = add.getAttribute('data-qty');
+    var qtyInput = qtySource ? document.getElementById(qtySource) : null;
+    var qty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+
     fetch(add.getAttribute('data-url'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
-      body: JSON.stringify({ qty: 1 })
+      body: JSON.stringify({ qty: qty })
     }).then(function (res) {
       return res.json().then(function (data) { return { ok: res.ok, data: data }; });
     }).then(function (r) {
