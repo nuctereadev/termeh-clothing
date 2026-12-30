@@ -47,7 +47,7 @@ php artisan test
 ```
 
 ### حساب ادمین (پس از تنظیم محیط)
-برای ایجاد حساب مدیریت هنگام Seed، حتماً در فایل `.env` (یا در Environment Variables روی Vercel) متغیرهای `ADMIN_EMAIL` و یک رمز عبور قوی حداقل ۱۲ کاراکتری در `ADMIN_PASSWORD` تنظیم کنید؛ سیدر به‌صورت عمدی هیچ رمز پیش‌فرض ناامنی نمی‌سازد.
+برای ایجاد حساب مدیریت هنگام Seed، حتماً در فایل `.env` متغیرهای `ADMIN_EMAIL` و یک رمز عبور قوی حداقل ۱۲ کاراکتری در `ADMIN_PASSWORD` تنظیم کنید؛ سیدر به‌صورت عمدی هیچ رمز پیش‌فرض ناامنی نمی‌سازد.
 
 - **آدرس ورود:** `/admin/login`
 - **ایمیل نمونه:** `admin@termeh.shop` (`ADMIN_EMAIL`)
@@ -55,32 +55,20 @@ php artisan test
 
 ---
 
-## دیپلوی نسخه دمو روی Vercel
+## اجرا روی Vercel (بدون دیتابیس)
 
-این پروژه برای اجرای Serverless روی Vercel با ران تایم `vercel-php@0.9.0` و دیتابیس SQLite موقت در `/tmp` آماده شده است:
+پروژه برای دیپلوی روی Vercel آماده است و به هیچ دیتابیس یا متغیر محیطی نیاز ندارد:
 
-- فایل‌های [vercel.json](vercel.json)، [api/index.php](api/index.php) و [.vercelignore](.vercelignore) درخواست‌ها را به جای Vite Static Build به PHP Serverless هدایت می‌کنند و فایل‌های `public/` را مستقیماً سرو می‌کنند.
-- در اجرای اولیه روی Vercel، دیتابیس SQLite به‌صورت خودکار با قفل فایل (`flock`) و فایل نشانگر `.ready` در `/tmp/database.sqlite` ایجاد، Migrate و Seed می‌شود (بدون اجرای تکراری در درخواست‌های بعدی).
-- نشست‌ها (از جمله سبد خرید و لاگین ادمین) روی `cookie`، کش روی `file` (در `/tmp/storage`)، لاگ‌ها روی `stderr` و آپلود تصویر دمو فقط به‌صورت موقت در `/tmp/uploads` انجام می‌شوند تا نیازی به ذخیره‌سازی دائمی روی فایل‌سیستم محلی نباشد.
+- `vercel.json` با `"framework": null`، `buildCommand` و `installCommand` خالی و تابع `api/index.php` روی ران‌تایم `vercel-php@0.9.0`؛ همه‌ی مسیرها به `/api/index.php` می‌روند.
+- `api/index.php` و `App\Support\VercelRuntime`: سرو فایل‌های استاتیک `public/` با MIME درست، مسدود کردن فایل‌های PHP و مخفی، انتقال کش/ویوهای کامپایل‌شده/لاگ به `/tmp`، نشست `cookie` و کش `array`.
+- `App\Support\DemoSandbox` و میدل‌ور `EnsureDemoDatabaseReady`: در هر درخواست، داده‌های اولیه از `database/demo-seed.sql` در یک SQLite درون‌حافظه‌ای بارگذاری می‌شود؛ هیچ فایل یا سرور دیتابیسی ساخته نمی‌شود.
+- **ورود نمایشی:** در صفحه‌ی `/admin/login` کادر «ورود نمایشی» با ایمیل `demo@termeh.shop` و رمز `Demo@1405` و دکمه‌ی «ورود سریع با حساب دمو» نمایش داده می‌شود.
+- **تغییرات هر بازدیدکننده:** هر تغییری که در پنل بدهید (محتوا، تنظیمات، سفارش، پیام و…) فقط در کوکی مرورگر خودتان (`demo_state`، فشرده و چندتکه) ذخیره می‌شود و برای دیگران دیده نمی‌شود. با پاک‌کردن کوکی‌های سایت، همه‌چیز به حالت اولیه برمی‌گردد.
+- آپلود تصویر در پنل روی Vercel فقط به‌صورت موقت در `/tmp/uploads` ذخیره می‌شود و دائمی نیست.
+- اجرای محلی حالت دمو: `DEMO_SANDBOX=true php artisan serve` (در حالت عادی، پروژه از `database/database.sqlite` استفاده می‌کند).
+- بعد از تغییر Migrationها یا `SiteContentSeeder`، فایل داده‌ی دمو را با `php artisan demo:build-seed` دوباره بسازید.
 
-> **توجه:** در حالت دمو روی Vercel، دیتابیس و آپلودهای موقت در `/tmp` نگهداری می‌شوند و با ری‌دیپلوی یا خاموش شدن کانتینر Serverless به حالت اولیه برمی‌گردند.
-
-### تنظیمات Vercel Dashboard
-- **Framework Preset:** `Other`
-- **Build Command:** Override روشن و خالی بماند
-- **Install Command:** Override روشن و خالی بماند
-- **Output Directory:** Override روشن و خالی بماند
-- **Node.js Version:** `22.x`
-
-### Environment Variables موردنیاز در Vercel
-- `APP_NAME`: `ترمه`
-- `APP_ENV`: `production`
-- `APP_DEBUG`: `false`
-- `APP_LOCALE`: `fa`
-- `APP_URL`: `https://termehclothing.dequa.ir`
-- `APP_KEY`: خروجی `php artisan key:generate --show`
-- `ADMIN_EMAIL`: `admin@termeh.shop`
-- `ADMIN_PASSWORD`: یک رمز عبور قوی حداقل ۱۲ کاراکتری
+در داشبورد Vercel: Framework Preset = Other، Build Command و Install Command خالی، Node.js 22.x. به Environment Variable نیازی نیست.
 
 ---
 
